@@ -1337,7 +1337,7 @@ $('btnCopy').onclick=function(){copySelected(false)};$('btnPaste').onclick=paste
 /* ---------- fonts / colours / harakat UI ---------- */
 function buildFontList(){var boxEl=$('fontList');boxEl.innerHTML='';
  FONTS.forEach(function(f){var b=document.createElement('button');b.className='fontitem';b.dataset.font=f.name;
-  b.innerHTML='<span class="fname">'+esc(f.label)+'</span><span class="sample" style="font-family:\''+f.name+'\',serif">بسم الله</span>';
+  b.innerHTML='<span class="fname">'+esc(f.label)+'</span><span class="sample" style="font-family:\''+f.name+'\',serif">جمال الدين</span>';
   b.onclick=function(){curFont=f.name;$('arabicInput').style.fontFamily="'"+f.name+"',serif";markFontList();
    if(selected.size){pushHistory();selArr().forEach(function(o){if(!o.locked)o.font=f.name});afterChange();toast('ফন্ট বদলে গেল: '+f.label)}
    else toast('ফন্ট ঠিক হলো: '+f.label)};
@@ -2214,7 +2214,7 @@ if(!restored||isOldStart){var startPreset=function(){if(objects.length&&!isOldSt
   undoStack=[];redoStack=[];updateUndoBtns();selected.clear();afterChange();fit()};
  document.fonts.load('60px "Amoshref Thulth"','محمد جمال الدين').then(startPreset).catch(startPreset);
  setTimeout(startPreset,2500)}
-FONTS.forEach(function(f){document.fonts.load('60px "'+f.name+'"','بسم الله').then(draw).catch(function(){})});
+FONTS.forEach(function(f){document.fonts.load('60px "'+f.name+'"','جمال الدين').then(draw).catch(function(){})});
 requestAnimationFrame(function(){resize();fit()});
 setTimeout(function(){resize();fit()},350);
 document.fonts.ready.then(function(){draw();renderLayers()});
