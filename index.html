@@ -1083,7 +1083,8 @@ function addTextFromInput(){var v=$('arabicInput').value.trim();
  selected.clear();
  $('arabicInput').value='';afterChange();toast('✅ বোর্ডে বসে গেছে — যেই অংশ সরাবে, সেটায় চাপ দাও')}
 function addPreset(kind){pushHistory();var made=[];
- if(kind==='bismillah'){made=made.concat(addLine('بِسْمِ ٱللَّهِ',AH/2-115,118,true));
+ if(kind==='jamil'){made=made.concat(addLine('محمد جمال الدين',AH/2,150,true))}
+ else if(kind==='bismillah'){made=made.concat(addLine('بِسْمِ ٱللَّهِ',AH/2-115,118,true));
   made=made.concat(addLine('ٱلرَّحْمَـٰنِ ٱلرَّحِيمِ',AH/2+95,118,true))}
  else if(kind==='allah'){made=made.concat(addLine('الله',AH/2,300,false))}
  else if(kind==='muhammad'){made=made.concat(addLine('محمد',AH/2-60,220,true));
@@ -2205,9 +2206,13 @@ try{var saved=JSON.parse(localStorage.getItem('jamal_autosave')||'null');
 updFileName();resize();applySettings(true);
 try{if(localStorage.getItem('jamal_loggedout')==='1'){
  $('lockName').value=profile.name;$('lockScreen').classList.add('open')}}catch(e){}
-if(!restored){var startPreset=function(){if(objects.length)return;addPreset('bismillah');
+var joinedOld=objects.map(function(o){return o.text||''}).join('').replace(/[\u064B-\u065F\u0670\u0640\s]/g,'');
+var isOldStart=restored&&objects.length>0&&((objects.every(function(o){return o.size===118})&&joinedOld.indexOf('بسم')>=0&&joinedOld.indexOf('رحمن')>=0&&joinedOld.indexOf('رحيم')>=0)||(objects.every(function(o){return o.size===150})&&joinedOld.indexOf('قارى')>=0&&joinedOld.indexOf('جميل')>=0&&joinedOld.indexOf('احمد')>=0));
+if(!restored||isOldStart){var startPreset=function(){if(objects.length&&!isOldStart)return;
+  if(isOldStart){objects=[];selected.clear();currentFileId=null;currentFileName='';updFileName()}
+  addPreset('jamil');
   undoStack=[];redoStack=[];updateUndoBtns();selected.clear();afterChange();fit()};
- document.fonts.load('60px "Amoshref Thulth"','بسم الله').then(startPreset).catch(startPreset);
+ document.fonts.load('60px "Amoshref Thulth"','محمد جمال الدين').then(startPreset).catch(startPreset);
  setTimeout(startPreset,2500)}
 FONTS.forEach(function(f){document.fonts.load('60px "'+f.name+'"','بسم الله').then(draw).catch(function(){})});
 requestAnimationFrame(function(){resize();fit()});
