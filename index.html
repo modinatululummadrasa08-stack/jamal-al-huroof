@@ -453,15 +453,15 @@ header{flex-wrap:nowrap}
  #panel:not(.mobile-expanded) #altPanel,#panel:not(.mobile-expanded) .tabpage{display:none!important}
  body.mobile-panel-open #altPanel{max-height:34%;overflow-y:auto;padding:8px 10px}
  body.mobile-panel-open .tabpage.active{flex:1;min-height:0;overflow-y:auto}
- #toolbar{position:fixed;left:6px;right:6px;bottom:calc(var(--mobile-dock-h) + var(--mobile-panel-collapsed) + 12px);width:auto;height:auto;max-height:52dvh;margin:0;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;z-index:46;border-radius:18px;background:#f8fbff;box-shadow:0 14px 42px rgba(23,58,99,.30);transform:translateY(18px);opacity:0;visibility:hidden;pointer-events:none;transition:.2s ease}
- body.mobile-tools-open #toolbar{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+ #toolbar{display:none;position:fixed;left:6px;right:6px;bottom:calc(var(--mobile-dock-h) + var(--mobile-panel-collapsed) + 12px);width:auto;height:auto;max-height:52dvh;margin:0;padding:10px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;overflow-y:auto;z-index:46;border-radius:18px;background:#f8fbff;box-shadow:0 14px 42px rgba(23,58,99,.30);transform:translateY(18px);opacity:0;visibility:hidden;pointer-events:none;transition:.2s ease}
+ body.mobile-tools-open #toolbar{display:grid;transform:none;opacity:1;visibility:visible;pointer-events:auto}
  #mobileToolsHead{display:flex;align-items:center;justify-content:space-between;grid-column:1/-1;font-weight:800;color:#173a63;padding:2px 2px 4px}
  #mobileToolsHead button{width:34px;height:34px;min-height:34px;border:1px solid #c7d8ec;border-radius:9px;background:#fff;color:#173a63;font-size:18px}
  #toolbar .tool{width:auto;height:58px;min-height:58px;margin:0;padding:5px 2px;font-size:11px;line-height:1.15;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
  #toolbar .tool svg{width:20px;height:20px;flex:0 0 auto}
  #toolbar .toolLabel{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:700}
- #harakatBar{position:fixed;left:6px;right:6px;bottom:calc(var(--mobile-dock-h) + var(--mobile-panel-collapsed) + 12px);max-height:176px;overflow-y:auto;z-index:45;border-radius:16px;box-shadow:0 14px 42px rgba(23,58,99,.30);transform:translateY(18px);opacity:0;visibility:hidden;pointer-events:none;transition:.2s ease}
- body.mobile-harakat-open #harakatBar{transform:none;opacity:1;visibility:visible;pointer-events:auto}
+ #harakatBar{display:none;position:fixed;left:6px;right:6px;bottom:calc(var(--mobile-dock-h) + var(--mobile-panel-collapsed) + 12px);max-height:176px;overflow-y:auto;z-index:45;border-radius:16px;box-shadow:0 14px 42px rgba(23,58,99,.30);transform:translateY(18px);opacity:0;visibility:hidden;pointer-events:none;transition:.2s ease}
+ body.mobile-harakat-open #harakatBar{display:flex;transform:none;opacity:1;visibility:visible;pointer-events:auto}
  #harakatBar .hbLabel{display:block}
  #harakatBar .seg{flex:1}#harakatBar .harakat{display:grid;grid-template-columns:repeat(6,1fr);flex:1 1 100%;min-width:0}#harakatBar .harakat button{width:auto;height:42px}#btnStripHarakat{flex:1 1 100%}
  #mobileDock{position:fixed;left:0;right:0;bottom:0;height:calc(var(--mobile-dock-h) + env(safe-area-inset-bottom,0px));padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:linear-gradient(90deg,#3f9bd8,#8fd0f5);border-top:1px solid #2f7fb8;z-index:50}
@@ -2322,6 +2322,18 @@ document.fonts.ready.then(function(){draw();renderLayers()});
    var span=document.createElement('span');span.className='toolLabel';span.textContent=label;b.appendChild(span);
  });
  function isMobile(){return mq.matches}
+ function mobileFitContent(){
+   if(!isMobile())return;
+   var box=$('canvasBox');if(!box||typeof objects==='undefined'||!objects.length){fit();return}
+   var minX=1e9,minY=1e9,maxX=-1e9,maxY=-1e9;
+   objects.forEach(function(o){var hw=(o.w||0)/2+30,hh=(o.h||0)/2+30;minX=Math.min(minX,o.cx-hw);maxX=Math.max(maxX,o.cx+hw);minY=Math.min(minY,o.cy-hh);maxY=Math.max(maxY,o.cy+hh)});
+   var bw=Math.max(200,maxX-minX),bh=Math.max(160,maxY-minY);
+   var whole=Math.min(box.clientWidth/AW,box.clientHeight/AH)*0.96;
+   scale=Math.max(whole,Math.min(box.clientWidth/(bw+190),box.clientHeight/(bh+150),0.58));
+   offX=box.clientWidth/2-((minX+maxX)/2)*scale;
+   offY=box.clientHeight/2-((minY+maxY)/2)*scale;
+   clampOff();draw();updZoom();
+ }
  function setDock(action){
    document.querySelectorAll('#mobileDock button').forEach(function(b){
      var on=b.dataset.mobileAction===action;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false');
@@ -2420,12 +2432,12 @@ document.fonts.ready.then(function(){draw();renderLayers()});
      if(scaleWrap&&scaleHome.parentNode)scaleHome.parentNode.insertBefore(scaleWrap,scaleHome.nextSibling);
      if(btnLang&&langHome.parentNode)langHome.parentNode.insertBefore(btnLang,langHome.nextSibling);
    }
-   setTimeout(function(){resize();if(isMobile())fit();updateMobileSel()},60);
+   setTimeout(function(){resize();if(isMobile())mobileFitContent();updateMobileSel()},60);
  }
  if(btnLang)btnLang.addEventListener('click',function(){if(isMobile())toggleMenu(false)});
  if(mq.addEventListener)mq.addEventListener('change',placeMenuItems);else if(mq.addListener)mq.addListener(placeMenuItems);
- window.addEventListener('orientationchange',function(){setTimeout(function(){resize();fit()},250)});
- placeMenuItems();updateMobileSel();
+ window.addEventListener('orientationchange',function(){setTimeout(function(){resize();if(isMobile())mobileFitContent();else fit()},250)});
+ placeMenuItems();updateMobileSel();setTimeout(mobileFitContent,550);
 })();
 </script>
 </body>
